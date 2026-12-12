@@ -56,15 +56,29 @@ async function cotizar(ev) {
   document.getElementById("paso-resultados").hidden = false;
   document.getElementById("cargando").hidden = false;
   document.getElementById("tabla").hidden = true;
-  const r = await (await fetch("/api/cotizar", {
+  const { id } = await (await fetch("/api/cotizar", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos),
   })).json();
-  document.getElementById("cargando").hidden = true;
+  seguir(id);
+}
+
+const ESTADOS = { cotizando: "cotizando...", esperando_vos: "te necesita", listo: "listo", error: "no se pudo" };
+
+async function seguir(id) {
+  const r = await (await fetch(`/api/cotizar/${id}`)).json();
+  document.getElementById("avance").innerHTML = r.proveedores.map((p) =>
+    `<li class="${p.estado}"><strong>${p.nombre}</strong>: ${ESTADOS[p.estado] || p.estado}` +
+    `${p.aviso ? ` <span class="aviso-persona">${p.aviso}</span>` : ""}</li>`).join("");
   filas = r.resultados || [];
-  document.getElementById("sin-proveedores").hidden = filas.length > 0 || (r.fallas || []).length > 0;
   document.getElementById("fallas").innerHTML = (r.fallas || [])
     .map((x) => `<li>${x.aseguradora}: no se pudo cotizar (${x.error})</li>`).join("");
   dibujar();
+  if (!r.terminada) {
+    setTimeout(() => seguir(id), 1000);
+    return;
+  }
+  document.getElementById("cargando").hidden = true;
+  document.getElementById("sin-proveedores").hidden = r.proveedores.length > 0;
 }
 
 function valor(f, minPrecio) {
@@ -98,6 +112,7 @@ function dibujar() {
       : "No aplica";
     return `<tr class="${f.tipo === sugerido ? "sugerido" : ""}">
       <td>${f.aseguradora}</td>
+      <td class="chico">${f.fuente}</td>
       <td>${repTxt}</td>
       <td>${f.tipo_nombre}<div class="chico">${f.plan}</div></td>
       <td class="num">${pesos(f.precio_mensual)}<div class="chico">Suma: ${pesos(f.suma_asegurada)}</div></td>

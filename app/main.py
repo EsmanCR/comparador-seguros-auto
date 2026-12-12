@@ -4,14 +4,14 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .cuestionario import PREGUNTAS, Respuestas, Sugerencia, sugerir
 from .escalas import beneficios, reputacion
 from .models import NOMBRES_COBERTURA, DatosCotizacion
-from .proveedores.registro import cotizar_todos, proveedores_activos
+from .proveedores.registro import BUSQUEDAS, iniciar_busqueda, proveedores_activos
 
 ESTATICOS = Path(__file__).resolve().parent / "static"
 
@@ -42,11 +42,8 @@ def estado():
     }
 
 
-@app.post("/api/cotizar")
-async def cotizar(datos: DatosCotizacion):
+def _armar_filas(resultados):
     aseguradoras = reputacion.cargar_aseguradoras()
-    resultados = await cotizar_todos(datos)
-
     filas, fallas = [], []
     for r in resultados:
         a = aseguradoras.get(r.aseguradora_id)
@@ -54,13 +51,18 @@ async def cotizar(datos: DatosCotizacion):
         if not r.ok:
             fallas.append({"aseguradora": nombre, "error": r.error})
             continue
-        rep = reputacion.calcular(a) if a else None
-        if rep and rep.excluida:
-            fallas.append({"aseguradora": nombre, "error": f"Excluida: {rep.estado_regulatorio}"})
-            continue
         for c in r.coberturas:
+            # Un multicotizador devuelve planes de muchas aseguradoras: la
+            # reputación se busca por la aseguradora de cada plan.
+            a_plan = aseguradoras.get(c.aseguradora_id)
+            nombre_plan = a_plan.nombre if a_plan else c.aseguradora_id
+            rep = reputacion.calcular(a_plan) if a_plan else None
+            if rep and rep.excluida:
+                fallas.append({"aseguradora": nombre_plan, "error": f"Excluida: {rep.estado_regulatorio}"})
+                continue
             filas.append({
-                "aseguradora": nombre,
+                "aseguradora": nombre_plan,
+                "fuente": nombre,
                 "reputacion": rep.model_dump() if rep else None,
                 "plan": c.nombre_plan,
                 "tipo": c.tipo.value,
@@ -72,7 +74,30 @@ async def cotizar(datos: DatosCotizacion):
                 "extras": [e.value for e in c.extras],
                 "condiciones": c.condiciones,
                 "puntaje_beneficios": beneficios.puntaje_beneficios(c),
-                "url_contratar": c.url_contratar or (a.sitio if a else None),
+                "url_contratar": c.url_contratar or (a_plan.sitio if a_plan else None),
             })
     filas.sort(key=lambda f: f["precio_mensual"])
-    return {"resultados": filas, "fallas": fallas}
+    return filas, fallas
+
+
+@app.post("/api/cotizar")
+async def cotizar(datos: DatosCotizacion):
+    b = iniciar_busqueda(datos)
+    return {"id": b.id}
+
+
+@app.get("/api/cotizar/{busqueda_id}")
+def estado_busqueda(busqueda_id: str):
+    b = BUSQUEDAS.get(busqueda_id)
+    if not b:
+        raise HTTPException(404, "Búsqueda inexistente")
+    terminados = [e.resultado for e in b.proveedores.values() if e.resultado]
+    filas, fallas = _armar_filas(terminados)
+    return {
+        "terminada": b.terminada,
+        "proveedores": [
+            {"nombre": e.nombre, "estado": e.estado, "aviso": e.aviso} for e in b.proveedores.values()
+        ],
+        "resultados": filas,
+        "fallas": fallas,
+    }

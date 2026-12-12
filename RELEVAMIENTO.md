@@ -13,3 +13,11 @@ Notas técnicas:
 - Sancor usa una API JSON propia para listas (ej. `/Quote/api/v1/quote/Models/{MARCA}/{AÑO}/Auto`).
 - La Caja usa `/api/auto/listas/modelos?code=...&year=...`.
 - Ninguna de las seis muestra precio sin captcha o sin datos de contacto.
+
+## Multicotizadores
+
+| Sitio | Datos que pide antes de los precios | Barrera |
+| --- | --- | --- |
+| ComparaEnCasa | Marca, año, modelo, versión, GNC, uso en apps, CP, edad, género, email | Email; aceptar términos al tocar "Comparar". Sin captcha visible |
+| Segurarse | Patente o marca/modelo/año/versión, nombre, apellido, nacimiento, género, email, teléfono, localidad, CP | Datos de contacto completos; reCAPTCHA invisible |
+| 123Seguro | — | Ya no tiene cotizador para personas en Argentina |

@@ -16,6 +16,8 @@ class ProveedorDemo(Proveedor):
     timeout = 5
 
     def __init__(self, aseguradora_id: str, factor: float):
+        super().__init__()
+        self.nombre = aseguradora_id
         self.aseguradora_id = aseguradora_id
         self.factor = factor
 

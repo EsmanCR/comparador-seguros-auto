@@ -102,12 +102,24 @@ def test_un_proveedor_que_falla_no_frena_al_resto():
     assert por_id["ok"].ok and len(por_id["ok"].coberturas) == 1
 
 
+def _esperar_busqueda(c, id_):
+    import time
+    for _ in range(50):
+        r = c.get(f"/api/cotizar/{id_}").json()
+        if r["terminada"]:
+            return r
+        time.sleep(0.1)
+    raise AssertionError("la búsqueda no terminó")
+
+
 def test_api_demo(monkeypatch):
     monkeypatch.setenv("COMPARADOR_DEMO", "1")
-    c = TestClient(app)
-    assert c.get("/").status_code == 200
-    r = c.post("/api/cotizar", json=DATOS.model_dump(mode="json")).json()
+    with TestClient(app) as c:
+        assert c.get("/").status_code == 200
+        id_ = c.post("/api/cotizar", json=DATOS.model_dump(mode="json")).json()["id"]
+        r = _esperar_busqueda(c, id_)
     assert len(r["resultados"]) == 9
+    assert all(p["estado"] == "listo" for p in r["proveedores"])
     precios = [f["precio_mensual"] for f in r["resultados"]]
     assert precios == sorted(precios)
     assert all(f["plan"].startswith("[DEMO]") for f in r["resultados"])
@@ -115,5 +127,45 @@ def test_api_demo(monkeypatch):
 
 def test_api_sin_proveedores(monkeypatch):
     monkeypatch.delenv("COMPARADOR_DEMO", raising=False)
-    r = TestClient(app).post("/api/cotizar", json=DATOS.model_dump(mode="json")).json()
-    assert r == {"resultados": [], "fallas": []}
+    with TestClient(app) as c:
+        id_ = c.post("/api/cotizar", json=DATOS.model_dump(mode="json")).json()["id"]
+        r = _esperar_busqueda(c, id_)
+    assert r["resultados"] == [] and r["proveedores"] == []
+
+
+class _PideAlgo(Proveedor):
+    """Simula un sitio que pide un captcha y espera a que la persona lo resuelva."""
+    aseguradora_id = "pide"
+    nombre = "Pide Algo"
+
+    def __init__(self):
+        super().__init__()
+        self.resuelto = asyncio.Event()
+
+    async def cotizar(self, datos):
+        self.avisar("Resolvé el captcha en la ventana de Pide Algo")
+        await self.resuelto.wait()
+        self.avisar(None)
+        return [_cob(aseguradora_id="pide")]
+
+
+def test_busqueda_muestra_aviso_y_espera_a_la_persona():
+    from app.proveedores.registro import iniciar_busqueda
+
+    async def escenario():
+        p = _PideAlgo()
+        b = iniciar_busqueda(DATOS, [p])
+        await asyncio.sleep(0.05)
+        e = b.proveedores["pide"]
+        assert e.estado == "esperando_vos" and "captcha" in e.aviso
+        p.resuelto.set()
+        await asyncio.sleep(0.05)
+        assert b.terminada and e.estado == "listo" and e.aviso is None
+
+    asyncio.run(escenario())
+
+
+def test_edad_desde_perfil():
+    from app.perfil import edad
+    assert edad(date(1990, 12, 13), hoy=date(2026, 12, 12)) == 35
+    assert edad(date(1990, 12, 12), hoy=date(2026, 12, 12)) == 36

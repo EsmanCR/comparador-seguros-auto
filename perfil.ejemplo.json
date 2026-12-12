@@ -1,0 +1,10 @@
+{
+  "nombre": "Tu nombre",
+  "apellido": "Tu apellido",
+  "email": "vos@ejemplo.com",
+  "telefono_area": "11",
+  "telefono_numero": "12345678",
+  "fecha_nacimiento": "1990-01-31",
+  "genero": "F",
+  "acepta_promociones": false
+}

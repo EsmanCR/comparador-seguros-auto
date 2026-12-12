@@ -23,3 +23,7 @@ tr.sugerido { background: #eef5ff; }
 .puntaje { font-weight: 600; }
 .chico { font-size: .8rem; color: #555; }
 #fallas { color: #8a2b2b; font-size: .85rem; }
+#avance { list-style: none; padding: 0; font-size: .9rem; }
+#avance li { padding: 4px 0; }
+#avance li.esperando_vos { color: #8a5a00; }
+.aviso-persona { background: #fff3cd; border: 1px solid #e0c46c; padding: 2px 8px; border-radius: 4px; font-weight: 600; }

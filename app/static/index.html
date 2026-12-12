@@ -66,14 +66,15 @@
         </label>
         <label class="check"><input id="solo-sugerido" type="checkbox"> Solo el tipo sugerido</label>
       </div>
-      <p id="cargando" hidden>Cotizando en cada aseguradora, puede tardar hasta un minuto...</p>
+      <p id="cargando" hidden>Cotizando. Se abren ventanas de Chrome: si alguna te pide algo, te avisamos acá.</p>
+      <ul id="avance"></ul>
       <div id="sin-proveedores" class="tarjeta" hidden>
         Todavía no hay aseguradoras conectadas. Los adaptadores se suman a medida que se prueban contra cada sitio.
       </div>
       <table id="tabla" hidden>
         <thead>
           <tr>
-            <th>Aseguradora</th><th>Reputación</th><th>Cobertura</th><th>Precio mensual</th>
+            <th>Aseguradora</th><th>Fuente</th><th>Reputación</th><th>Cobertura</th><th>Precio mensual</th>
             <th>Franquicia</th><th>Beneficios</th><th>Condiciones</th><th></th>
           </tr>
         </thead>

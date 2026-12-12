@@ -21,6 +21,12 @@ COMPARADOR_DEMO=1 uvicorn app.main:app --reload      # en Windows PowerShell: $e
 
 Pruebas: `pytest`.
 
+### Modo asistido y perfil
+
+Cuando cotizás, la app abre una ventana de Chrome por cada sitio y completa los datos sola. Si un sitio muestra un captcha o pide un dato que no está en tu perfil, la pantalla de la app te avisa ("Resolvé el captcha en la ventana de ...") y espera hasta 5 minutos a que lo hagas en esa ventana. Después sigue sola y lee los precios.
+
+Algunos sitios piden email, teléfono o nombre antes de mostrar el precio. Para no cargarlos cada vez, copiá `perfil.ejemplo.json` como `perfil.json` y completalo. Ese archivo queda solo en tu compu: está en `.gitignore`.
+
 ## Estado
 
 | Parte | Estado |
@@ -30,7 +36,9 @@ Pruebas: `pytest`.
 | Escala de beneficios (0 a 100) | Hecho (`app/escalas/beneficios.py`) |
 | Escala de reputación (0 a 100, 1 a 5 estrellas) | Hecha la lógica; faltan datos (`app/data/aseguradoras.json`) |
 | Lista de resultados con orden por precio, reputación, beneficios o mejor valor | Hecho |
-| Adaptadores de scraping | Pendiente: ninguna aseguradora conectada todavía |
+| Modo asistido (ventana visible, avisos de captcha, perfil local) | Hecho (`app/proveedores/scraping/navegador.py`) |
+| Adaptador ComparaEnCasa | En construcción: falta leer la página de resultados |
+| Otros adaptadores | Pendientes; ver `RELEVAMIENTO.md` |
 
 ## Estructura
 
@@ -56,7 +64,7 @@ app/
 3. Mapear cada plan del sitio a un `TipoCobertura` y a la lista de `Extra`.
 4. Registrarlo en `proveedores_activos()` de `app/proveedores/registro.py`.
 
-Reglas: una cotización por búsqueda, sin rastreos masivos; si hay captcha se abandona; nunca se cargan email, teléfono o DNI reales del usuario.
+Reglas: una cotización por búsqueda, sin rastreos masivos. Los captchas los resuelve la persona, nunca un servicio automático. Los datos de contacto salen solo de `perfil.json`.
 
 ## Antes de lanzarla al público
 
