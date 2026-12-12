@@ -1,0 +1,198 @@
+{
+  "_nota": "Criterios de 0 a 100 o null si no se relevó. participacion_automotor_pct provisoria (fuente secundaria); reemplazar por datos de la SSN. estado_regulatorio: sin_verificar | activa | sancionada | inhibicion_general | revocada | liquidada. Sitios web a verificar.",
+  "actualizado": "2026-12-12",
+  "aseguradoras": [
+    {
+      "id": "federacion_patronal",
+      "nombre": "Federación Patronal",
+      "sitio": "https://www.fedpat.com.ar",
+      "estado_regulatorio": "sin_verificar",
+      "participacion_automotor_pct": 9.7,
+      "criterios": {
+        "solidez_financiera": null,
+        "situacion_regulatoria": null,
+        "tamanio_trayectoria": null,
+        "atencion_siniestros": null,
+        "canales_servicio": null
+      },
+      "fuentes": [
+        "https://www.comparaencasa.com/seguros-de-auto/seguros-del-automotor/ranking-seguros-automotor"
+      ]
+    },
+    {
+      "id": "sancor",
+      "nombre": "Sancor Seguros",
+      "sitio": "https://www.sancorseguros.com.ar",
+      "estado_regulatorio": "sin_verificar",
+      "participacion_automotor_pct": 6.9,
+      "criterios": {
+        "solidez_financiera": null,
+        "situacion_regulatoria": null,
+        "tamanio_trayectoria": null,
+        "atencion_siniestros": null,
+        "canales_servicio": null
+      },
+      "fuentes": [
+        "https://www.comparaencasa.com/seguros-de-auto/seguros-del-automotor/ranking-seguros-automotor"
+      ]
+    },
+    {
+      "id": "la_caja",
+      "nombre": "La Caja",
+      "sitio": "https://www.lacaja.com.ar",
+      "estado_regulatorio": "sin_verificar",
+      "participacion_automotor_pct": 5.3,
+      "criterios": {
+        "solidez_financiera": null,
+        "situacion_regulatoria": null,
+        "tamanio_trayectoria": null,
+        "atencion_siniestros": null,
+        "canales_servicio": null
+      },
+      "fuentes": [
+        "https://www.comparaencasa.com/seguros-de-auto/seguros-del-automotor/ranking-seguros-automotor"
+      ]
+    },
+    {
+      "id": "san_cristobal",
+      "nombre": "San Cristóbal",
+      "sitio": "https://www.sancristobal.com.ar",
+      "estado_regulatorio": "sin_verificar",
+      "participacion_automotor_pct": null,
+      "criterios": {
+        "solidez_financiera": null,
+        "situacion_regulatoria": null,
+        "tamanio_trayectoria": null,
+        "atencion_siniestros": null,
+        "canales_servicio": null
+      },
+      "fuentes": []
+    },
+    {
+      "id": "la_segunda",
+      "nombre": "La Segunda",
+      "sitio": "https://www.lasegunda.com.ar",
+      "estado_regulatorio": "sin_verificar",
+      "participacion_automotor_pct": null,
+      "criterios": {
+        "solidez_financiera": null,
+        "situacion_regulatoria": null,
+        "tamanio_trayectoria": null,
+        "atencion_siniestros": null,
+        "canales_servicio": null
+      },
+      "fuentes": []
+    },
+    {
+      "id": "rivadavia",
+      "nombre": "Seguros Rivadavia",
+      "sitio": "https://www.segurosrivadavia.com",
+      "estado_regulatorio": "sin_verificar",
+      "participacion_automotor_pct": null,
+      "criterios": {
+        "solidez_financiera": null,
+        "situacion_regulatoria": null,
+        "tamanio_trayectoria": null,
+        "atencion_siniestros": null,
+        "canales_servicio": null
+      },
+      "fuentes": []
+    },
+    {
+      "id": "mapfre",
+      "nombre": "Mapfre",
+      "sitio": "https://www.mapfre.com.ar",
+      "estado_regulatorio": "sin_verificar",
+      "participacion_automotor_pct": 3.3,
+      "criterios": {
+        "solidez_financiera": null,
+        "situacion_regulatoria": null,
+        "tamanio_trayectoria": null,
+        "atencion_siniestros": null,
+        "canales_servicio": null
+      },
+      "fuentes": [
+        "https://www.comparaencasa.com/seguros-de-auto/seguros-del-automotor/ranking-seguros-automotor"
+      ]
+    },
+    {
+      "id": "allianz",
+      "nombre": "Allianz",
+      "sitio": "https://www.allianz.com.ar",
+      "estado_regulatorio": "sin_verificar",
+      "participacion_automotor_pct": 2.97,
+      "criterios": {
+        "solidez_financiera": null,
+        "situacion_regulatoria": null,
+        "tamanio_trayectoria": null,
+        "atencion_siniestros": null,
+        "canales_servicio": null
+      },
+      "fuentes": [
+        "https://www.comparaencasa.com/seguros-de-auto/seguros-del-automotor/ranking-seguros-automotor"
+      ]
+    },
+    {
+      "id": "meridional",
+      "nombre": "La Meridional",
+      "sitio": "https://www.meridional.com.ar",
+      "estado_regulatorio": "sin_verificar",
+      "participacion_automotor_pct": 2.91,
+      "criterios": {
+        "solidez_financiera": null,
+        "situacion_regulatoria": null,
+        "tamanio_trayectoria": null,
+        "atencion_siniestros": null,
+        "canales_servicio": null
+      },
+      "fuentes": [
+        "https://www.comparaencasa.com/seguros-de-auto/seguros-del-automotor/ranking-seguros-automotor"
+      ]
+    },
+    {
+      "id": "mercantil_andina",
+      "nombre": "Mercantil Andina",
+      "sitio": "https://www.mercantilandina.com.ar",
+      "estado_regulatorio": "sin_verificar",
+      "participacion_automotor_pct": null,
+      "criterios": {
+        "solidez_financiera": null,
+        "situacion_regulatoria": null,
+        "tamanio_trayectoria": null,
+        "atencion_siniestros": null,
+        "canales_servicio": null
+      },
+      "fuentes": []
+    },
+    {
+      "id": "zurich",
+      "nombre": "Zurich",
+      "sitio": "https://www.zurich.com.ar",
+      "estado_regulatorio": "sin_verificar",
+      "participacion_automotor_pct": null,
+      "criterios": {
+        "solidez_financiera": null,
+        "situacion_regulatoria": null,
+        "tamanio_trayectoria": null,
+        "atencion_siniestros": null,
+        "canales_servicio": null
+      },
+      "fuentes": []
+    },
+    {
+      "id": "experta",
+      "nombre": "Experta Seguros",
+      "sitio": "https://www.experta.com.ar",
+      "estado_regulatorio": "sin_verificar",
+      "participacion_automotor_pct": null,
+      "criterios": {
+        "solidez_financiera": null,
+        "situacion_regulatoria": null,
+        "tamanio_trayectoria": null,
+        "atencion_siniestros": null,
+        "canales_servicio": null
+      },
+      "fuentes": []
+    }
+  ]
+}

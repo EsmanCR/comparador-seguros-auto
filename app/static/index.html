@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comparador de seguros de auto</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Comparador de seguros de auto</h1>
+    <p id="aviso-demo" class="aviso" hidden>Modo demostración: los precios son inventados y sirven solo para probar la pantalla.</p>
+  </header>
+
+  <main>
+    <section id="paso-preguntas">
+      <h2>1. Contanos qué buscás</h2>
+      <form id="form-preguntas"></form>
+      <div id="sugerencia" class="tarjeta" hidden></div>
+    </section>
+
+    <section id="paso-datos" hidden>
+      <h2>2. Datos del auto y del conductor</h2>
+      <form id="form-datos">
+        <fieldset>
+          <legend>Auto</legend>
+          <label>Marca <input name="marca" required placeholder="Volkswagen"></label>
+          <label>Modelo <input name="modelo" required placeholder="Gol Trend"></label>
+          <label>Versión <input name="version" placeholder="1.6 Trendline"></label>
+          <label>Año <input name="anio" type="number" min="1980" max="2100" required></label>
+          <label class="check"><input name="es_0km" type="checkbox"> Es 0 km</label>
+          <label class="check"><input name="gnc" type="checkbox"> Tiene GNC</label>
+          <label>Uso
+            <select name="uso">
+              <option value="particular">Particular</option>
+              <option value="comercial">Comercial</option>
+              <option value="aplicaciones">Aplicaciones (Uber, Cabify, DiDi)</option>
+            </select>
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Conductor y zona</legend>
+          <label>Código postal <input name="codigo_postal" required minlength="4" maxlength="8" placeholder="1425"></label>
+          <label>Localidad <input name="localidad" placeholder="CABA"></label>
+          <label>Fecha de nacimiento <input name="fecha_nacimiento" type="date" required></label>
+          <label>Sexo (algunas aseguradoras lo piden)
+            <select name="sexo"><option value="">Prefiero no decir</option><option>F</option><option>M</option><option>X</option></select>
+          </label>
+          <label class="check"><input name="guarda_garage" type="checkbox"> Duerme en garage</label>
+        </fieldset>
+        <p class="nota">No pedimos email, teléfono ni DNI. Esos datos los cargás vos en el sitio de la aseguradora cuando contratás.</p>
+        <button type="submit">Cotizar</button>
+      </form>
+    </section>
+
+    <section id="paso-resultados" hidden>
+      <h2>3. Resultados</h2>
+      <div class="controles">
+        <label>Ordenar por
+          <select id="orden">
+            <option value="valor">Mejor valor</option>
+            <option value="precio">Precio</option>
+            <option value="reputacion">Reputación</option>
+            <option value="beneficios">Beneficios</option>
+          </select>
+        </label>
+        <label class="check"><input id="solo-sugerido" type="checkbox"> Solo el tipo sugerido</label>
+      </div>
+      <p id="cargando" hidden>Cotizando en cada aseguradora, puede tardar hasta un minuto...</p>
+      <div id="sin-proveedores" class="tarjeta" hidden>
+        Todavía no hay aseguradoras conectadas. Los adaptadores se suman a medida que se prueban contra cada sitio.
+      </div>
+      <table id="tabla" hidden>
+        <thead>
+          <tr>
+            <th>Aseguradora</th><th>Reputación</th><th>Cobertura</th><th>Precio mensual</th>
+            <th>Franquicia</th><th>Beneficios</th><th>Condiciones</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <ul id="fallas"></ul>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
