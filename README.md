@@ -25,7 +25,7 @@ Pruebas: `pytest`.
 
 Cuando cotizás, la app abre una ventana de Chrome por cada sitio y completa los datos sola. Si un sitio muestra un captcha o pide un dato que no está en tu perfil, la pantalla de la app te avisa ("Resolvé el captcha en la ventana de ...") y espera hasta 5 minutos a que lo hagas en esa ventana. Después sigue sola y lee los precios.
 
-Algunos sitios piden email, teléfono o nombre antes de mostrar el precio. Para no cargarlos cada vez, copiá `perfil.ejemplo.json` como `perfil.json` y completalo. Ese archivo queda solo en tu compu: está en `.gitignore`.
+Algunos sitios piden email, teléfono o nombre antes de mostrar el precio. La Caja exige un celular para mostrar precios. Para no cargarlos cada vez, copiá `perfil.ejemplo.json` como `perfil.json` y completalo. Ese archivo queda solo en tu compu: está en `.gitignore`.
 
 ## Estado
 
@@ -38,7 +38,8 @@ Algunos sitios piden email, teléfono o nombre antes de mostrar el precio. Para 
 | Lista de resultados con orden por precio, reputación, beneficios o mejor valor | Hecho |
 | Modo asistido (ventana visible, avisos de captcha, perfil local) | Hecho (`app/proveedores/scraping/navegador.py`) |
 | Adaptador ComparaEnCasa (unas 25 aseguradoras) | Hecho; probado contra un sitio falso local, falta la primera corrida real en tu compu |
-| La Caja (no está en ComparaEnCasa) | Pendiente; ver `RELEVAMIENTO.md` |
+| Adaptador La Caja (no está en ComparaEnCasa) | Hecho; lectura probada con datos reales, falta la primera corrida completa en tu compu |
+| Federación Patronal | Sin cotizador online: no se puede incluir |
 
 ## Estructura
 

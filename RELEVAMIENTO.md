@@ -29,3 +29,12 @@ Meridional, Nación, Zurich, Mapfre, Río Uruguay, San Cristóbal, Rivadavia, Al
 No están: La Caja y Federación Patronal.
 
 Antes de mostrar resultados pide un captcha de Cloudflare ("Verifique que es un ser humano"). Cada plan trae precio mensual, precio de lista y descuento, valor del auto, franquicia (como % del valor o monto), beneficios codificados e indicadores de la aseguradora (financiero, canales), que la app usa para completar la escala de reputación.
+
+## La Caja: flujo completo (13/12/2026)
+
+1. Datos del auto + reCAPTCHA "No soy un robot" (lo resuelve la persona).
+2. Código postal, localidad, email y celular obligatorio. Al tocar Cotizar los datos se envían a su CRM (Salesforce), así que es probable que llamen.
+3. Planes con el ejemplo (Gol Trend 2018, CABA, suma asegurada $ 16.317.500), precio con 20 % off por 3 meses y débito automático:
+   - Terceros Completo: $ 117.203 (lista $ 146.504)
+   - Terceros Completo con Granizo: $ 144.485 (lista $ 180.606)
+   - Todo Riesgo con franquicia 10 / 5 / 2 / 1 %: $ 169.275 / $ 177.693 / $ 193.687 / $ 212.918

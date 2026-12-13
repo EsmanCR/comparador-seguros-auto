@@ -18,8 +18,9 @@ def proveedores_activos() -> list[Proveedor]:
         return proveedores_demo()
     # Adaptadores reales (modo asistido). Ver app/proveedores/scraping/ y RELEVAMIENTO.md.
     from .scraping.comparaencasa import ComparaEnCasa
+    from .scraping.lacaja import LaCaja
 
-    return [ComparaEnCasa()]
+    return [ComparaEnCasa(), LaCaja()]
 
 
 async def _correr(p: Proveedor, datos: DatosCotizacion) -> ResultadoProveedor:
