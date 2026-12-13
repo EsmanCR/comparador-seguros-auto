@@ -21,3 +21,11 @@ Notas técnicas:
 | ComparaEnCasa | Marca, año, modelo, versión, GNC, uso en apps, CP, edad, género, email | Email; aceptar términos al tocar "Comparar". Sin captcha visible |
 | Segurarse | Patente o marca/modelo/año/versión, nombre, apellido, nacimiento, género, email, teléfono, localidad, CP | Datos de contacto completos; reCAPTCHA invisible |
 | 123Seguro | — | Ya no tiene cotizador para personas en Argentina |
+
+## ComparaEnCasa: aseguradoras que cotiza (13/12/2026)
+
+Meridional, Nación, Zurich, Mapfre, Río Uruguay, San Cristóbal, Rivadavia, Allianz, Sancor, Mercantil Andina, Victoria, Norte, La Segunda, HDI, Provincia, Prudencia, La Equitativa, Integrity, Paraná, Nivel, Galeno, Experta, SMG, ATM y Galicia Seguros.
+
+No están: La Caja y Federación Patronal.
+
+Antes de mostrar resultados pide un captcha de Cloudflare ("Verifique que es un ser humano"). Cada plan trae precio mensual, precio de lista y descuento, valor del auto, franquicia (como % del valor o monto), beneficios codificados e indicadores de la aseguradora (financiero, canales), que la app usa para completar la escala de reputación.

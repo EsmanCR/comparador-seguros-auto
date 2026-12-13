@@ -12,14 +12,14 @@ from .base import Proveedor
 
 
 def proveedores_activos() -> list[Proveedor]:
-    activos: list[Proveedor] = []
-    # Los adaptadores reales se suman acá a medida que se prueban contra cada sitio.
-    # Ver app/proveedores/scraping/ y RELEVAMIENTO.md.
     if os.environ.get("COMPARADOR_DEMO") == "1":
         from .demo import proveedores_demo
 
-        activos.extend(proveedores_demo())
-    return activos
+        return proveedores_demo()
+    # Adaptadores reales (modo asistido). Ver app/proveedores/scraping/ y RELEVAMIENTO.md.
+    from .scraping.comparaencasa import ComparaEnCasa
+
+    return [ComparaEnCasa()]
 
 
 async def _correr(p: Proveedor, datos: DatosCotizacion) -> ResultadoProveedor:

@@ -58,8 +58,12 @@ def cargar_aseguradoras() -> dict[str, Aseguradora]:
     return {a["id"]: Aseguradora(**a) for a in datos["aseguradoras"]}
 
 
-def calcular(a: Aseguradora) -> Reputacion:
+def calcular(a: Aseguradora, criterios_fuente: dict[str, float] | None = None) -> Reputacion:
+    """`criterios_fuente`: criterios que aporta un multicotizador; solo completan los que faltan."""
     detalle = {k: a.criterios.get(k) for k in PESOS}
+    for k, v in (criterios_fuente or {}).items():
+        if k in detalle and detalle[k] is None:
+            detalle[k] = v
     if detalle["tamanio_trayectoria"] is None and a.participacion_automotor_pct is not None:
         detalle["tamanio_trayectoria"] = round(puntaje_tamanio(a.participacion_automotor_pct), 1)
 

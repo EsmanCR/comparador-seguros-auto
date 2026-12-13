@@ -127,6 +127,8 @@ def test_api_demo(monkeypatch):
 
 def test_api_sin_proveedores(monkeypatch):
     monkeypatch.delenv("COMPARADOR_DEMO", raising=False)
+    import app.proveedores.registro as registro
+    monkeypatch.setattr(registro, "proveedores_activos", lambda: [])
     with TestClient(app) as c:
         id_ = c.post("/api/cotizar", json=DATOS.model_dump(mode="json")).json()["id"]
         r = _esperar_busqueda(c, id_)
@@ -169,3 +171,9 @@ def test_edad_desde_perfil():
     from app.perfil import edad
     assert edad(date(1990, 12, 13), hoy=date(2026, 12, 12)) == 35
     assert edad(date(1990, 12, 12), hoy=date(2026, 12, 12)) == 36
+
+
+def test_reputacion_completa_con_criterios_de_la_fuente():
+    a = reputacion.Aseguradora(id="nueva", nombre="Nueva", sitio="")
+    rep = reputacion.calcular(a, {"solidez_financiera": 90, "canales_servicio": 60})
+    assert rep.puntaje == 82 and rep.parcial

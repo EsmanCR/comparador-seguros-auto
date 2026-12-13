@@ -54,16 +54,17 @@ def _armar_filas(resultados):
         for c in r.coberturas:
             # Un multicotizador devuelve planes de muchas aseguradoras: la
             # reputación se busca por la aseguradora de cada plan.
-            a_plan = aseguradoras.get(c.aseguradora_id)
-            nombre_plan = a_plan.nombre if a_plan else c.aseguradora_id
-            rep = reputacion.calcular(a_plan) if a_plan else None
-            if rep and rep.excluida:
+            a_plan = aseguradoras.get(c.aseguradora_id) or reputacion.Aseguradora(
+                id=c.aseguradora_id, nombre=c.aseguradora_nombre or c.aseguradora_id, sitio="")
+            nombre_plan = a_plan.nombre
+            rep = reputacion.calcular(a_plan, c.criterios_reputacion)
+            if rep.excluida:
                 fallas.append({"aseguradora": nombre_plan, "error": f"Excluida: {rep.estado_regulatorio}"})
                 continue
             filas.append({
                 "aseguradora": nombre_plan,
                 "fuente": nombre,
-                "reputacion": rep.model_dump() if rep else None,
+                "reputacion": rep.model_dump(),
                 "plan": c.nombre_plan,
                 "tipo": c.tipo.value,
                 "tipo_nombre": NOMBRES_COBERTURA[c.tipo],
@@ -74,7 +75,7 @@ def _armar_filas(resultados):
                 "extras": [e.value for e in c.extras],
                 "condiciones": c.condiciones,
                 "puntaje_beneficios": beneficios.puntaje_beneficios(c),
-                "url_contratar": c.url_contratar or (a_plan.sitio if a_plan else None),
+                "url_contratar": c.url_contratar or a_plan.sitio or None,
             })
     filas.sort(key=lambda f: f["precio_mensual"])
     return filas, fallas

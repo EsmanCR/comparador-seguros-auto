@@ -1,0 +1,23 @@
+{"status": {"code": 1}, "data": {"done_task_list": [], "limit_reach": false, "elements": [
+ {"company_id": "mapfre", "company_name": "Mapfre", "policy_family_code": "tcp", "policy_name": "Terceros Completo Plus",
+  "monthly_price": 127029.7, "monthly_price_inflated": 169372.93, "discount": 25, "installments": 12, "car_value": 16470000,
+  "rating_info": {"financial_rating": 8, "has_online_verification": true, "has_online_policy": true, "has_phone_callcenter": true, "has_personal_account": true, "has_mobile_app": false},
+  "benefits": [
+   {"code": 1, "name": "Responsabilidad Civil", "value": "Si, hasta el límite de $208.000.000", "valueBol": true},
+   {"code": 18, "name": "Daños parciales por granizo", "value": "Si. Hasta $1.000.000", "valueBol": true},
+   {"code": 10, "name": "Rotura de Luneta & Parabrisas", "value": "Si", "valueBol": true},
+   {"code": 22, "name": "Remolque", "value": "Compara Asistencia: 500 km lineales / 1.000 km totales.", "valueBol": true},
+   {"code": 15, "name": "Reposicion a nuevo del OKM", "value": "No", "valueBol": false},
+   {"code": 30, "name": "Cobertura en países limítrofes", "value": "Si. Mercosur, Chile y Bolivia", "valueBol": true}]},
+ {"company_id": "allianz", "company_name": "Allianz", "policy_family_code": "trcf", "policy_name": "Todo Riesgo Con Franquicia4",
+  "monthly_price": 186770.04, "monthly_price_inflated": 233462.55, "discount": 20, "car_value": 16470000,
+  "rating_info": {"financial_rating": 10, "has_online_verification": true, "has_online_policy": false, "has_phone_callcenter": true, "has_personal_account": true, "has_mobile_app": true},
+  "benefits": [
+   {"code": 7, "name": "Daños Parciales / Franquicia", "value": "Franquicia fija por un año del 5.0% del valor asegurado y variable en la renovación", "valueBol": true},
+   {"code": 13, "name": "Rotura de cerradura por intento de robo", "value": "Si", "valueBol": true},
+   {"code": 22, "name": "Remolque", "value": "Hasta 100 km", "valueBol": true}]},
+ {"company_id": "sancor", "company_name": "Sancor", "policy_family_code": "gar", "policy_name": "Garage", "monthly_price": 27802, "benefits": []},
+ {"company_id": "lasegunda", "company_name": "La Segunda", "policy_family_code": "rc", "policy_name": "Responsabilidad Civil", "monthly_price": 60000, "benefits": []},
+ {"company_id": "galeno", "company_name": "Galeno", "policy_family_code": "trcf", "policy_name": "Todo Riesgo", "monthly_price": 200000, "car_value": 16470000,
+  "benefits": [{"code": 7, "name": "Franquicia", "value": "Franquicia de $ 450.000 por evento", "valueBol": true}]}
+]}}

@@ -28,6 +28,8 @@ SELECTORES_CAPTCHA = (
     "iframe[src*='recaptcha'][src*='bframe']",  # desafío de imágenes
     "iframe[src*='hcaptcha']",
     "iframe[src*='turnstile']",
+    "iframe[src*='challenges.cloudflare.com']",  # Cloudflare Turnstile
+    "div.cf-turnstile",
 )
 
 #: segundos que se espera a que la persona resuelva un captcha o complete un dato

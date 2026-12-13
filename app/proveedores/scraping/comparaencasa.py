@@ -1,22 +1,49 @@
-"""Adaptador de ComparaEnCasa (multicotizador, más de 30 compañías).
+"""Adaptador de ComparaEnCasa (multicotizador, unas 25 aseguradoras).
 
-Relevado el 12/12/2026 en https://www.comparaencasa.com/seguros-de-auto/cotizador/
-Paso 1: marca, año, modelo, versión (desplegables con buscador estilo select2),
-GNC (radio has_gnc), uso en aplicaciones (radio car_use), código postal (zip_code).
-Paso 2 (se despliega en la misma página): edad (age), género (radio gender),
-email (email) y si acepta promociones (radio allow_promotion_email).
-No se vio captcha. Al tocar "Comparar" se aceptan sus términos y condiciones.
+Relevado el 12 y 13/12/2026 en https://www.comparaencasa.com/seguros-de-auto/cotizador/
 
-EN CONSTRUCCIÓN: falta relevar la página de resultados para leer los planes,
-y verificar los valores de los radios (has_gnc, car_use, gender) en el sitio real.
-Por eso no está registrado en proveedores_activos().
+Formulario (una sola página):
+- Desplegables "chosen" (jQuery) sobre <select>: car_brand, year, car_model, car_version.
+- Radios: is_zero_km (1/0), has_gnc (1/0), car_use (u = apps / p = particular),
+  gender (M/F), allow_promotion_email (1/0).
+- Campos: zip_code, age, email.
+- Botón "Comparar": al tocarlo se aceptan sus términos y condiciones.
+
+Resultados: antes de mostrarlos aparece un captcha de Cloudflare que resuelve
+la persona. Después la página consulta /resultados/obtener/... por aseguradora;
+se leen esas respuestas JSON (ver comparaencasa_parser.py).
 """
 from __future__ import annotations
+
+import asyncio
+import time
 
 from ...models import Cobertura, DatosCotizacion, Uso
 from ...perfil import edad
 from ..base import ProveedorNoDisponible
+from . import comparaencasa_parser
 from .navegador import ProveedorScraping
+
+ELEGIR_OPCION_JS = """
+([name, buscado, exacto]) => {
+  const s = document.querySelector(`select[name=${name}]`);
+  if (!s) return null;
+  const norm = (t) => t.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+  const b = norm(buscado);
+  const ops = [...s.options].filter(o => o.value);
+  const o = ops.find(o => norm(o.text) === b) || (!exacto && ops.find(o => norm(o.text).includes(b)));
+  if (!o) return ops.map(o => o.text);
+  s.value = o.value;
+  if (window.jQuery) jQuery(s).trigger('change').trigger('chosen:updated');
+  else s.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+}
+"""
+
+#: segundos sin respuestas nuevas para dar por terminada la carga de resultados
+SILENCIO = 12
+#: máximo de segundos esperando resultados después del captcha
+MAX_RESULTADOS = 120
 
 
 class ComparaEnCasa(ProveedorScraping):
@@ -24,37 +51,97 @@ class ComparaEnCasa(ProveedorScraping):
     nombre = "ComparaEnCasa"
     url_cotizador = "https://www.comparaencasa.com/seguros-de-auto/cotizador/"
 
-    async def _elegir(self, page, etiqueta: str, texto: str) -> None:
-        """Abre el desplegable que sigue a `etiqueta`, escribe y elige la primera opción."""
-        await page.locator(f"label:has-text('{etiqueta}') + * .select2-selection, "
-                           f"label:has-text('{etiqueta}') ~ * .select2-selection").first.click()
-        await page.keyboard.type(texto)
-        await page.locator(".select2-results__option--highlighted").first.wait_for()
-        await page.keyboard.press("Enter")
+    async def _elegir(self, page, campo: str, texto: str, exacto: bool = False, que: str = "") -> None:
+        # Espera a que el desplegable tenga opciones (se cargan según el anterior).
+        await page.wait_for_function(
+            f"() => document.querySelectorAll('select[name={campo}] option[value]:not([value=\"\"])').length > 0"
+        )
+        r = await page.evaluate(ELEGIR_OPCION_JS, [campo, texto, exacto])
+        if r is True:
+            return
+
+        async def elegido() -> bool:
+            return bool(await page.evaluate(f"() => document.querySelector('select[name={campo}]').value"))
+
+        await self.esperar_persona(page, f"Elegí {que or campo} en la ventana de ComparaEnCasa", elegido)
+
+    async def _marcar(self, page, nombre: str, valor: str) -> None:
+        await page.evaluate(
+            "([n, v]) => { const r = document.querySelector(`input[name=${n}][value=\"${v}\"]`); if (r) r.click(); }",
+            [nombre, valor],
+        )
 
     async def completar_y_leer(self, page, datos: DatosCotizacion) -> list[Cobertura]:
         if datos.uso == Uso.comercial:
             raise ProveedorNoDisponible("ComparaEnCasa no cotiza uso comercial online")
 
-        await self._elegir(page, "Marca", datos.marca)
-        await self._elegir(page, "Año", str(datos.anio))
-        await self._elegir(page, "Modelo", datos.modelo.split()[0])
-        if datos.version:
-            await self._elegir(page, "Versión", datos.version)
+        # Se escuchan desde ya las respuestas con resultados.
+        respuestas: list[dict] = []
+        ultima = {"t": 0.0}
+
+        async def al_responder(resp) -> None:
+            if "/resultados/obtener/" in resp.url and resp.ok:
+                try:
+                    respuestas.append(await resp.json())
+                    ultima["t"] = time.monotonic()
+                except Exception:
+                    pass
+
+        page.on("response", lambda r: asyncio.ensure_future(al_responder(r)))
+
+        await page.wait_for_selector("select[name=car_brand]", state="attached")
+        await self._elegir(page, "car_brand", datos.marca, exacto=True, que="la marca")
+        await self._elegir(page, "year", str(datos.anio), exacto=True, que="el año")
+        await self._elegir(page, "car_model", datos.modelo, que="el modelo")
+        await self._elegir(page, "car_version", datos.version or "\0", que="la versión exacta")
+
+        await self._marcar(page, "is_zero_km", "1" if datos.es_0km else "0")
+        await self._marcar(page, "has_gnc", "1" if datos.gnc else "0")
+        await self._marcar(page, "car_use", "u" if datos.uso == Uso.aplicaciones else "p")
+
+        await page.locator("input[name=zip_code]").fill(datos.codigo_postal)
+        await page.locator("input[name=age]").wait_for(state="visible")
+        await page.locator("input[name=age]").fill(str(edad(datos.fecha_nacimiento)))
+
+        genero = datos.sexo or self.perfil.genero
+        if genero in ("M", "F"):
+            await self._marcar(page, "gender", genero)
         else:
-            async def version_elegida() -> bool:
-                txt = await page.locator("label:has-text('Versión') ~ * .select2-selection__rendered").first.inner_text()
-                return "Seleccion" not in txt
-            await self.esperar_persona(page, "Elegí la versión exacta en la ventana de ComparaEnCasa", version_elegida)
+            async def genero_elegido() -> bool:
+                return await page.locator("input[name=gender]:checked").count() > 0
 
-        await page.check(f"input[name=has_gnc][value='{1 if datos.gnc else 0}']")
-        await page.check(f"input[name=car_use][value='{1 if datos.uso == Uso.aplicaciones else 0}']")
-        await page.fill("input[name=zip_code]", datos.codigo_postal)
+            await self.esperar_persona(page, "Elegí el género en la ventana de ComparaEnCasa", genero_elegido)
 
-        await page.fill("input[name=age]", str(edad(datos.fecha_nacimiento)))
-        if datos.sexo:
-            await page.check(f"input[name=gender][value='{datos.sexo}']")
         await self.completar_o_pedir(page, "input[name=email]", self.perfil.email, "tu email")
+        await self._marcar(page, "allow_promotion_email", "1" if self.perfil.acepta_promociones else "0")
 
-        await self.resolver_captcha_si_hay(page)
-        raise ProveedorNoDisponible("Lectura de resultados de ComparaEnCasa todavía no implementada")
+        await page.locator("button:has-text('Comparar'), input[type=submit][value*='Comparar']").first.click()
+        await page.wait_for_url("**/resultados/**", timeout=60_000)
+
+        # Captcha de Cloudflare: lo resuelve la persona; listo cuando llegan resultados.
+        await page.wait_for_timeout(3000)
+        if not respuestas:
+            # El widget de Cloudflare puede no ser visible desde la página (shadow DOM),
+            # así que si todavía no hay resultados se avisa igual.
+            async def llegaron() -> bool:
+                return bool(respuestas)
+
+            await self.esperar_persona(
+                page, "Resolvé el captcha (\"Verifique que es un ser humano\") en la ventana de ComparaEnCasa", llegaron
+            )
+
+        # Se espera a que dejen de llegar resultados.
+        inicio = time.monotonic()
+        while time.monotonic() - inicio < MAX_RESULTADOS:
+            if respuestas and time.monotonic() - ultima["t"] > SILENCIO:
+                break
+            await asyncio.sleep(1)
+        if not respuestas:
+            raise ProveedorNoDisponible("ComparaEnCasa no devolvió resultados")
+
+        # Cada consulta repite planes ya recibidos: se queda la última versión de cada uno.
+        planes: dict[tuple, Cobertura] = {}
+        for r in respuestas:
+            for c in comparaencasa_parser.parsear(r):
+                planes[(c.aseguradora_id, c.nombre_plan, c.precio_mensual)] = c
+        return list(planes.values())

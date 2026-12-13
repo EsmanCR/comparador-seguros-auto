@@ -37,8 +37,8 @@ Algunos sitios piden email, teléfono o nombre antes de mostrar el precio. Para 
 | Escala de reputación (0 a 100, 1 a 5 estrellas) | Hecha la lógica; faltan datos (`app/data/aseguradoras.json`) |
 | Lista de resultados con orden por precio, reputación, beneficios o mejor valor | Hecho |
 | Modo asistido (ventana visible, avisos de captcha, perfil local) | Hecho (`app/proveedores/scraping/navegador.py`) |
-| Adaptador ComparaEnCasa | En construcción: falta leer la página de resultados |
-| Otros adaptadores | Pendientes; ver `RELEVAMIENTO.md` |
+| Adaptador ComparaEnCasa (unas 25 aseguradoras) | Hecho; probado contra un sitio falso local, falta la primera corrida real en tu compu |
+| La Caja (no está en ComparaEnCasa) | Pendiente; ver `RELEVAMIENTO.md` |
 
 ## Estructura
 

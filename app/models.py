@@ -77,6 +77,12 @@ class Cobertura(BaseModel):
     extras: list[Extra] = []
     condiciones: list[str] = []  # texto libre: requisitos, exclusiones, etc.
     url_contratar: Optional[str] = None
+    #: nombre de la aseguradora tal como lo informa la fuente (útil si no está en aseguradoras.json)
+    aseguradora_nombre: Optional[str] = None
+    #: criterios de reputación (0-100) que aporta la fuente, para completar los que falten
+    criterios_reputacion: dict[str, float] = {}
+    #: de dónde salieron los criterios_reputacion
+    fuente_reputacion: Optional[str] = None
 
 
 class ResultadoProveedor(BaseModel):
